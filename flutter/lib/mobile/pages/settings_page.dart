@@ -974,6 +974,25 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
             tiles: shareScreenTiles,
           ),
         if (!bind.isIncomingOnly()) defaultDisplaySection(),
+        if (!incomingOnly)
+          SettingsSection(
+            title: Text(translate('Privacy mode')),
+            tiles: [
+              SettingsTile.switchTile(
+                title: Text(translate('Prompt')),
+                initialValue: mainGetLocalBoolOptionSync(
+                    kOptionShowPrivacyModeNotification),
+                onToggle: disabledSettings ||
+                        isOptionFixed(kOptionShowPrivacyModeNotification)
+                    ? null
+                    : (v) async {
+                        await mainSetLocalBoolOption(
+                            kOptionShowPrivacyModeNotification, v);
+                        setState(() {});
+                      },
+              ),
+            ],
+          ),
         if (isAndroid &&
             !disabledSettings &&
             !outgoingOnly &&

@@ -2038,15 +2038,11 @@ class _DisplayState extends State<_Display> {
 
   Widget privacyModeImpl(BuildContext context) {
     final supportedPrivacyModeImpls = bind.mainSupportedPrivacyModeImpls();
-    late final List<dynamic> privacyModeImpls;
+    List<dynamic> privacyModeImpls = [];
     try {
       privacyModeImpls = jsonDecode(supportedPrivacyModeImpls);
     } catch (e) {
       debugPrint('failed to parse supported privacy mode impls, err=$e');
-      return Offstage();
-    }
-    if (privacyModeImpls.length < 2) {
-      return Offstage();
     }
 
     final key = 'privacy-mode-impl-key';
@@ -2059,17 +2055,24 @@ class _DisplayState extends State<_Display> {
     if (groupValue.isEmpty) {
       groupValue = bind.mainDefaultPrivacyModeImpl();
     }
-    return _Card(
-      title: 'Privacy mode',
-      children: privacyModeImpls.map((impl) {
-        final d = impl as List<dynamic>;
-        return _Radio(context,
-            value: d[0] as String,
-            groupValue: groupValue,
-            label: d[1] as String,
-            onChanged: onChanged);
-      }).toList(),
-    );
+    final children = <Widget>[
+      if (!bind.isIncomingOnly())
+        _OptionCheckBox(
+            context, 'Prompt', kOptionShowPrivacyModeNotification,
+            isServer: false),
+      if (privacyModeImpls.length >= 2)
+        ...privacyModeImpls.map((impl) {
+          final d = impl as List<dynamic>;
+          return _Radio(context,
+              value: d[0] as String,
+              groupValue: groupValue,
+              label: d[1] as String,
+              onChanged: onChanged);
+        }),
+    ];
+    return children.isEmpty
+        ? Offstage()
+        : _Card(title: 'Privacy mode', children: children);
   }
 
   Widget otherRow(String label, String key) {

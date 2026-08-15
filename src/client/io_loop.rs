@@ -15,6 +15,7 @@ use crate::{
 // Restart msgbox text is kept as a legacy UI fallback; Flutter handles the type as a control event.
 const RESTART_REMOTE_DEVICE_NO_DATA_TIMEOUT: Duration = Duration::from_secs(5);
 const KCP_CLOSE_REASON_FLUSH_DELAY: Duration = Duration::from_millis(30);
+const OPTION_SHOW_PRIVACY_MODE_NOTIFICATION: &str = "show-privacy-mode-notification";
 #[cfg(feature = "unix-file-copy-paste")]
 use crate::{clipboard::try_empty_clipboard_files, clipboard_file::unix_file_clip};
 #[cfg(any(
@@ -2251,8 +2252,14 @@ impl<T: InvokeUiSession> Remote<T> {
                 self.update_privacy_mode(impl_key, false);
             }
             back_notification::PrivacyModeState::PrvOnSucceeded => {
-                self.handler
-                    .msgbox("custom-nocancel", "Privacy mode", "Enter privacy mode", "");
+                if LocalConfig::get_bool_option(OPTION_SHOW_PRIVACY_MODE_NOTIFICATION) {
+                    self.handler.msgbox(
+                        "custom-nocancel",
+                        "Privacy mode",
+                        "Enter privacy mode",
+                        "",
+                    );
+                }
                 self.update_privacy_mode(impl_key, true);
             }
             back_notification::PrivacyModeState::PrvOnFailedDenied => {
@@ -2275,8 +2282,10 @@ impl<T: InvokeUiSession> Remote<T> {
                 self.update_privacy_mode(impl_key, false);
             }
             back_notification::PrivacyModeState::PrvOffSucceeded => {
-                self.handler
-                    .msgbox("custom-nocancel", "Privacy mode", "Exit privacy mode", "");
+                if LocalConfig::get_bool_option(OPTION_SHOW_PRIVACY_MODE_NOTIFICATION) {
+                    self.handler
+                        .msgbox("custom-nocancel", "Privacy mode", "Exit privacy mode", "");
+                }
                 self.update_privacy_mode(impl_key, false);
             }
             back_notification::PrivacyModeState::PrvOffByPeer => {
